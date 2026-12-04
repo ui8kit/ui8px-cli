@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-04)
+
+- Jinja expressions in class attributes (Jinja2, MiniJinja, Twig templates): `{# … #}` comments are skipped; in a class value
+  with `{{ … }}` / `{% … %}` the static text is tokenized as before (a token glued to an expression, `pre-{{ x }}`, is dynamic and
+  skipped) and the string literals inside the expressions are linted (`{{ 'p-4' if wide else 'p-2' }}`, `{% if on %}px-4{% endif %}`,
+  `ui_cn([p['Class'], 'gap-4'])`); variables, subscripts (`p['Class']`) and mapping literals (`{'Tag': 'div'}`) are not classes.
+  Before, `class="{{ cls }}"` gave the false tokens `{{`, `cls`, `}}`.
+- Scanned extensions: `.j2`, `.jinja`, `.twig` besides `.templ`, `.html`, `.css`, `.go` (MiniJinja templates are `.html`).
+
 ## 0.3.0 (2026-11-19)
 
 - `validate grid` is scope-aware on class maps and compiled CSS: layout = multiples of 8px, control = multiples of 4px

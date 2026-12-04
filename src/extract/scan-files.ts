@@ -6,7 +6,7 @@ import { extractHtmlClasses } from './extract-html.js';
 import { extractTemplClasses } from './extract-templ.js';
 import { ClassOccurrence } from './types.js';
 
-const SUPPORTED_EXTENSIONS = new Set(['.templ', '.html', '.css', '.go']);
+const SUPPORTED_EXTENSIONS = new Set(['.templ', '.html', '.j2', '.jinja', '.twig', '.css', '.go']);
 const IGNORED_DIRECTORIES = new Set([
   '.git',
   '.ui8px',
@@ -196,7 +196,7 @@ export function extractClassesFromFile(file: string): ClassOccurrence[] {
   if (extension === '.templ') {
     return [...extractTemplClasses(file, content), ...extractGoClasses(file, content)];
   }
-  if (extension === '.html') {
+  if (extension === '.html' || extension === '.j2' || extension === '.jinja' || extension === '.twig') {
     return extractHtmlClasses(file, content);
   }
   if (extension === '.css') {

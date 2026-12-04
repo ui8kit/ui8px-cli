@@ -122,7 +122,7 @@ npx ui8px lint ./... --ignore .manual .project
 
 Supported source types:
 
-- `.templ` and `.html`: static `class="..."` values. `.templ` files also go through the Go extractor, so `Class: "..."`, `cn(...)` / `Cn(...)`, and `templ.Attributes{"class": "..."}` are recognised.
+- `.templ` and `.html`: static `class="..."` values. `.html`, `.j2`, `.jinja` and `.twig` templates (Jinja2, MiniJinja, Twig): `{# comments #}` are skipped; in a class value with `{{ … }}` / `{% … %}` the static text and the string literals of the expressions are linted (`{{ 'p-4' if x else 'p-2' }}`), variables, subscripts (`p['Class']`) and mapping literals are not. `.templ` files also go through the Go extractor, so `Class: "..."`, `cn(...)` / `Cn(...)`, and `templ.Attributes{"class": "..."}` are recognised.
 - `.css`: `@apply ...;` utility lists.
 - `.go`: static `templ.Attributes{"class": "..."}` style values, struct fields `Class: "..."` (quoted or backtick strings), `utils.Cn(...)` / `utils.cn(...)`, `Cn(...)` / `cn(...)`, mixed literal/dynamic `cn` calls, static `return "..."` helper strings, and `const` / `var` string declarations (including grouped `const ( ... )` / `var ( ... )` blocks) whose values look like utility lists.
 

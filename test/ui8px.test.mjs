@@ -620,3 +620,19 @@ test('ui8kit preset: the kit primitives and keyword sizes are allowed, the scale
   const found = JSON.parse(result.stdout).diagnostics.filter((d) => d.rule !== 'UI8PX004').map((d) => `${d.rule} ${d.className}`);
   assert.deepEqual(found, ['UI8PX001 px-3']);
 });
+
+test('lint: Jinja / MiniJinja expressions in class attributes (literals read, variables and keys skipped, comments ignored)', () => {
+  const root = tempProject();
+  writeFile(root, '.ui8px/policy/allowed.json', JSON.stringify({ extends: 'ui8kit' }));
+  writeFile(root, '.ui8px/policy/denied.json', JSON.stringify({ extends: 'ui8kit', utilities: { 'rounded-lg': { reason: 'local', suggest: ['rounded'] } } }));
+  writeFile(root, 'templates/page.html', [
+    '{#- a comment with <i class="rounded-lg"></i> is not markup -#}',
+    '<i class="{{ cls }}"></i>',
+    '<i class="gap-4 {{ \'py-4\' if wide else \'rounded-lg\' }} {% if on %}px-4{% endif %}"></i>',
+    '<i class="{{ ui_cn([p[\'Class\'], \'text-left\']) }} pre-{{ x }}"></i>',
+  ].join('\n'));
+  writeFile(root, 'templates/card.html.j2', '<i class="{{ {\'Tag\': \'div\'}[\'Tag\'] }} text-start"></i>');
+  const result = runCli(root, ['lint', './...', '--json']);
+  const found = JSON.parse(result.stdout).diagnostics.map((d) => `${d.rule} ${d.className}`).sort();
+  assert.deepEqual(found, ['UI8PX003 rounded-lg', 'UI8PX003 text-left']);
+});

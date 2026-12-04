@@ -54,7 +54,7 @@ Scans source files and validates class tokens against the current policy.
 Supported source types:
 
 - `.templ`: static `class="..."` values, plus Go-side `Class: "..."`, `cn(...)` / `Cn(...)`, and `templ.Attributes{"class": "..."}`
-- `.html`: static `class="..."` values
+- `.html`, `.j2`, `.jinja`, `.twig`: static `class="..."` values; template expressions in a class value (`{{ … }}`, `{% … %}`): their string literals are linted, variables / subscripts / mapping literals skipped; `{# … #}` comments are not markup
 - `.css`: `@apply ...;` utility lists
 - `.go`: static `templ.Attributes{"class": "..."}` values, struct fields `Class: "..."` (quoted or backtick strings), `utils.Cn(...)` / `utils.cn(...)`, `Cn(...)` / `cn(...)`, mixed literal/dynamic `cn` calls, static `return "..."` helper strings, and `const` / `var` string declarations (including grouped blocks) whose values look like utility lists
 
