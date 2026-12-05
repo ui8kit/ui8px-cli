@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (2026-12-05)
+
+- Go `html/template` views (`.gohtml`, `.tmpl`, and `.html` in Go template syntax: `{{ . }}`, `{{if}}`, `{{end}}`, `{{/* */}}`, no `{%`/`{#`): a class value is read action by action (quotes and backticks inside `{{ }}` no longer end the attribute); `{{/* … */}}` comments are not markup; control actions (`{{if …}}`, `{{else}}`, `{{end}}`, `{{range}}`, `{{with}}`) separate static tokens like whitespace, so `{{if .A}}p-4{{end}}` lints `p-4` while the condition (`eq .Size "lg"`) is data; output actions are dynamic (`pre-{{ .X }}` skipped) except their class literals: the whole literal (`{{"p-4"}}`) and the arguments of `ui8kit_cn`; in `ui8kit_dict` / `dict` calls only the value of a `"Class"` key is a class list (also outside class attributes, `{{ui8kit_render "button" (ui8kit_dict "Class" "px-4" "Variant" "primary")}}`), other values are data.
+- Scanned extensions: `.gohtml`, `.tmpl` besides `.templ`, `.html`, `.j2`, `.jinja`, `.twig`, `.css`, `.go`; `validate aria` reads `.html`, `.gohtml`, `.tmpl`, `.templ`, `.go`.
+
 ## 0.4.0 (2026-12-04)
 
 - Jinja expressions in class attributes (Jinja2, MiniJinja, Twig templates): `{# … #}` comments are skipped; in a class value

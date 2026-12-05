@@ -205,7 +205,7 @@ export function validateAriaPatterns(
 ): AriaValidationResult {
   const files = scanFiles(inputs, rootDir, { ignore: options.ignore }).filter((file) => {
     const ext = path.extname(file);
-    return ext === '.templ' || ext === '.html' || ext === '.go';
+    return ext === '.templ' || ext === '.html' || ext === '.gohtml' || ext === '.tmpl' || ext === '.go';
   });
   const usages = files.flatMap((file) => extractAriaUsagesFromFile(file));
   const config = resolveAriaConfig(rootDir, options.packagePath, options.manifestPath);

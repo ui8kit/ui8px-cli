@@ -636,3 +636,29 @@ test('lint: Jinja / MiniJinja expressions in class attributes (literals read, va
   const found = JSON.parse(result.stdout).diagnostics.map((d) => `${d.rule} ${d.className}`).sort();
   assert.deepEqual(found, ['UI8PX003 rounded-lg', 'UI8PX003 text-left']);
 });
+
+test('lint: Go html/template views (.gohtml, .tmpl, Go-syntax .html): quotes and backticks in actions, comments, control actions, dict Class values only', () => {
+  const root = tempProject();
+  writeFile(root, '.ui8px/policy/allowed.json', JSON.stringify({ extends: 'ui8kit' }));
+  writeFile(root, '.ui8px/policy/denied.json', JSON.stringify({ extends: 'ui8kit', utilities: { 'rounded-lg': { reason: 'local', suggest: ['rounded'] } } }));
+  writeFile(root, 'views/page.gohtml', [
+    '{{/* a comment with <i class="rounded-lg"></i> is not markup */}}',
+    '{{- /* trimmed */ -}}',
+    '<i class="{{ .Class }}"></i>',
+    '<i class="gap-4 {{if eq .Size "lg"}}text-left{{else}}py-4{{end}} pre-{{ .X }}"></i>',
+    '<i class="{{ui8kit_cn "px-4" `rounded-lg` .Class}}"></i>',
+    '<i class="{{"text-left"}}"></i>',
+    '{{ui8kit_render "button" (ui8kit_dict "Variant" "rounded-lg" "Class" "text-left" "Href" "/x")}}',
+  ].join('\n'));
+  writeFile(root, 'views/list.tmpl', '<i class="{{range .Items}}{{end}}self-start"></i>');
+  writeFile(root, 'views/home.html', '{{define "home"}}<i class="{{if .A}}rounded-lg{{end}}"></i>{{end}}');
+  const result = runCli(root, ['lint', './...', '--json']);
+  const found = JSON.parse(result.stdout).diagnostics.map((d) => `${d.rule} ${d.file.split('/').pop()}:${d.line} ${d.className}`).sort();
+  assert.deepEqual(found, [
+    'UI8PX003 home.html:1 rounded-lg',
+    'UI8PX003 page.gohtml:4 text-left',
+    'UI8PX003 page.gohtml:5 rounded-lg',
+    'UI8PX003 page.gohtml:6 text-left',
+    'UI8PX003 page.gohtml:7 text-left',
+  ]);
+});

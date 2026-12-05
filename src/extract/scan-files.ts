@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { extractCssClasses } from './extract-css.js';
 import { extractGoClasses } from './extract-go.js';
+import { extractGoTemplateClasses, looksLikeGoTemplate } from './extract-gotemplate.js';
 import { extractHtmlClasses } from './extract-html.js';
 import { extractTemplClasses } from './extract-templ.js';
 import { ClassOccurrence } from './types.js';
 
-const SUPPORTED_EXTENSIONS = new Set(['.templ', '.html', '.j2', '.jinja', '.twig', '.css', '.go']);
+const SUPPORTED_EXTENSIONS = new Set(['.templ', '.html', '.gohtml', '.tmpl', '.j2', '.jinja', '.twig', '.css', '.go']);
 const IGNORED_DIRECTORIES = new Set([
   '.git',
   '.ui8px',
@@ -195,6 +196,9 @@ export function extractClassesFromFile(file: string): ClassOccurrence[] {
   const extension = path.extname(file);
   if (extension === '.templ') {
     return [...extractTemplClasses(file, content), ...extractGoClasses(file, content)];
+  }
+  if (extension === '.gohtml' || extension === '.tmpl' || (extension === '.html' && looksLikeGoTemplate(content))) {
+    return extractGoTemplateClasses(file, content);
   }
   if (extension === '.html' || extension === '.j2' || extension === '.jinja' || extension === '.twig') {
     return extractHtmlClasses(file, content);
